@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historical Image Analyzer - AI-Powered Historical Analysis</title>
+    <meta name="description" content="Discover the rich history behind artifacts, paintings, and monuments with AI-powered analysis and multilingual support.">
+    <link rel="stylesheet" href="/static/css/modern-ui.css?v=10">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts for Indian Scripts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+<body>
+    <div class="container container--tight-top" role="main">
+        <header class="header" role="banner">
+            <h1 data-text="Historical Image Analyzer" id="main-title">Historical Image Analyzer</h1>
+            <p class="subtitle" id="main-description">Discover the rich history behind artifacts, paintings, and monuments with AI-powered museum-quality analysis and expert curatorial insights.</p>
+        </header>
+
+        
+
+        <section class="upload-section" role="region" aria-labelledby="upload-heading">
+            <h2 id="upload-heading" class="sr-only">Upload and Analysis Settings</h2>
+            <!-- Language Selection BEFORE Upload -->
+            <div class="pre-upload-language-selector">
+                <h3><i class="fas fa-language" aria-hidden="true"></i> Choose Analysis Language</h3>
+                <div class="language-selector-grid">
+                    <label for="preUploadLanguage" class="sr-only">Select analysis language</label>
+                    <select id="preUploadLanguage" class="pre-upload-language-dropdown" aria-describedby="language-hint">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="bn">বাংলা (Bengali)</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                        <option value="mr">मराठी (Marathi)</option>
+                        <option value="gu">ગુજરાતી (Gujarati)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="ml">മലയാളം (Malayalam)</option>
+                        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                        <option value="or">ଓଡ଼ିଆ (Odia)</option>
+                        <option value="as">অসমীয়া (Assamese)</option>
+                        <option value="ur">اردو (Urdu)</option>
+                    </select>
+                    <p class="language-hint" id="language-hint">Select your preferred language for analysis</p>
+                </div>
+            </div>
+
+            <!-- File Type Selection -->
+            <div class="file-type-selector">
+                <h3 id="file-type-heading">Choose File Type</h3>
+                <div class="file-type-options" role="group" aria-labelledby="file-type-heading">
+                    <button class="file-type-btn active" data-type="image" data-accept="image/*" aria-pressed="true" aria-describedby="image-desc">
+                        <i class="fas fa-image" aria-hidden="true"></i>
+                        <span>Images</span>
+                        <small id="image-desc">JPG, PNG, GIF</small>
+                    </button>
+                    <button class="file-type-btn" data-type="pdf" data-accept=".pdf" aria-pressed="false" aria-describedby="pdf-desc">
+                        <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                        <span>PDF</span>
+                        <small id="pdf-desc">Documents</small>
+                    </button>
+                    <button class="file-type-btn" data-type="document" data-accept=".doc,.docx,.txt" aria-pressed="false" aria-describedby="doc-desc">
+                        <i class="fas fa-file-alt" aria-hidden="true"></i>
+                        <span>Documents</span>
+                        <small id="doc-desc">DOC, DOCX, TXT</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()" role="button" tabindex="0" aria-describedby="upload-instructions" onkeydown="if(event.key==='Enter'||event.key===' '){document.getElementById('fileInput').click()}">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+                </div>
+                <p class="upload-text">Click to upload your historical file</p>
+                <p class="upload-hint" id="upload-instructions">Supports Images, PDFs, Documents up to 16MB</p>
+            </div>
+            <label for="fileInput" class="sr-only">Choose file to upload</label>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" aria-describedby="upload-instructions">
+            <button id="uploadBtn" class="analyze-btn" style="display: none;" aria-describedby="upload-instructions">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                Analyze Artifact
+            </button>
+        </section>
+
+        <div id="loading" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Analysis in progress">
+            <div class="loading-container">
+                <!-- Animated Background -->
+                <div class="loading-bg-animation" aria-hidden="true"></div>
+
+                <!-- Main Loading Content -->
+                <div class="loading-content">
+                    <!-- Spectacular Spinner -->
+                    <div class="loading-spinner-container" aria-hidden="true">
+                        <div class="loading-spinner-outer">
+                            <div class="loading-spinner-inner"></div>
+                            <div class="loading-spinner-dots">
+                                <div class="dot dot-1"></div>
+                                <div class="dot dot-2"></div>
+                                <div class="dot dot-3"></div>
+                                <div class="dot dot-4"></div>
+                            </div>
+                        </div>
+                        <div class="loading-icon">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Loading Text -->
+                    <div class="loading-text-container">
+                        <h2 class="loading-title">Analyzing Your Historical Artifact</h2>
+                        <p class="loading-subtitle" id="loadingSubtitle">Initializing AI analysis...</p>
+                        <div class="loading-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <span class="progress-text" id="progressText">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Loading Steps -->
+                    <div class="loading-steps" role="progressbar" aria-label="Analysis progress steps">
+                        <div class="step active" id="step1" aria-current="step">
+                            <i class="fas fa-upload" aria-hidden="true"></i>
+                            <span>Processing Image</span>
+                        </div>
+                        <div class="step" id="step2">
+                            <i class="fas fa-brain" aria-hidden="true"></i>
+                            <span>AI Analysis</span>
+                        </div>
+                        <div class="step" id="step3">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span>Historical Research</span>
+                        </div>
+                        <div class="step" id="step4">
+                            <i class="fas fa-check-circle" aria-hidden="true"></i>
+                            <span>Generating Report</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section id="result" class="hidden" role="region" aria-labelledby="results-heading">
+            <h2 id="results-heading" class="sr-only">Analysis Results</h2>
+            <!-- New 3/4 + 1/4 Layout -->
+            <div class="results-layout">
+                <!-- Analysis Section (3/4) -->
+                <article class="analysis-section" role="article" aria-labelledby="resultTitle">
+                    <header class="result-header">
+                        <h2 id="resultTitle">Historical Artifact</h2>
+                        
+                    </header>
+                    <div class="result-content">
+                        <div class="image-container">
+                            <img id="resultImage" src="" alt="Analyzed historical artifact" role="img">
+                        </div>
+                        <div class="text-container" role="region" aria-labelledby="analysis-heading">
+                            <h3 id="analysis-heading" class="sr-only">Historical Analysis</h3>
+                            <div id="resultDescription" aria-live="polite"></div>
+
+
+                            <!-- 🚀 Advanced Features (Hidden Data) -->
+                            <div id="advancedData" style="display: none;">
+                                <div id="conditionData"></div>
+                                <div id="valueData"></div>
+                                <div id="authenticityData"></div>
+                                <div id="timelineData"></div>
+                                <div id="similarData"></div>
+                                <div id="technicalData"></div>
+                                <div id="modelsData"></div>
+                            </div>
+
+                            
+                        </div>
+
+                        <!-- Download Section -->
+                        <div class="download-section" id="downloadSection" style="display: none;" role="region" aria-labelledby="download-heading">
+                            <h3 id="download-heading" class="sr-only">Download Options</h3>
+                            <button id="downloadBtn" class="download-btn" aria-describedby="download-hint">
+                                <i class="fas fa-download" aria-hidden="true"></i>
+                                Download Complete Analysis
+                            </button>
+                            <p class="download-hint" id="download-hint">Get comprehensive analysis with all advanced features as PDF</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Chatbot Sidebar (1/4) -->
+                <aside class="chatbot-sidebar" role="complementary" aria-labelledby="chatbot-heading">
+                    <div id="chatbot" class="chatbot-container">
+                        <header class="chatbot-header">
+                            <h3 id="chatbot-heading">Ask Questions</h3>
+                        </header>
+
+                        
+
+                        <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-label="Chat conversation"></div>
+                        <form class="chat-input-container" role="search" aria-label="Ask questions about the artifact">
+                            <label for="chatInput" class="sr-only">Ask a question about this historical artifact</label>
+                            <input type="text" id="chatInput" placeholder="Ask me anything about this historical artifact..." maxlength="500" aria-describedby="chat-hint">
+                            <button id="sendBtn" type="button" aria-label="Send message">
+                                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                                <span class="sr-only">Send</span>
+                            </button>
+                            <div id="chat-hint" class="sr-only">Press Enter to send your question</div>
+                        </form>
+                        <div id="chatLoading" class="chat-loading hidden" role="status" aria-live="polite">
+                            <div class="chat-spinner" aria-hidden="true"></div>
+                            <span>Thinking...</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+        
+        <div id="error" class="hidden" role="alert" aria-live="assertive">
+            <p class="error-message"></p>
+        </div>
+    </div>
+    
+    <!-- Top-left: Hamburger -->
+    <div class="top-left-actions" aria-label="Global menu">
+        <button id="globalHistoryToggle" class="global-history-toggle" aria-label="Open menu" aria-controls="historyDrawer" aria-expanded="false">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- Top-right: Profile avatar and menu -->
+    <div class="top-right-actions" aria-label="Profile actions" style="position: relative; border: 1px solid red; padding: 4px;">
+        <button id="topRightProfileBtn" class="profile-avatar-btn" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false" style="border: 1px solid blue;">
+            <div id="userAvatarTop" class="avatar-mini" aria-hidden="true" style="background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #4a5568;">
+                <i class="fas fa-user"></i>
+            </div>
+        </button>
+        <div id="profileMenu" class="profile-menu" role="menu" aria-hidden="true">
+            <div class="profile-menu-header">
+                <div class="drawer-user-meta">
+                    <div id="drawerUserName" class="drawer-user-name box">Username</div>
+                    <div id="drawerUserEmail" class="drawer-user-email box">Mail id</div>
+                </div>
+            </div>
+            <button id="profileMenuHome" class="profile-menu-item" role="menuitem"><i class="fas fa-house"></i><span>Home</span></button>
+            <button id="profileMenuProfile" class="profile-menu-item" role="menuitem"><i class="fas fa-user"></i><span>Profile</span></button>
+            <button id="profileMenuSettings" class="profile-menu-item" role="menuitem"><i class="fas fa-gear"></i><span>Settings</span></button>
+            <button id="profileMenuLogout" class="profile-menu-item danger" role="menuitem"><i class="fas fa-right-from-bracket"></i><span>Log out</span></button>
+            <button id="profileMenuDeactivate" class="profile-menu-item danger" role="menuitem"><i class="fas fa-user-slash"></i><span>Deactivate</span></button>
+        </div>
+    </div>
+
+    <!-- Screen Overlay for Drawer -->
+    <div id="historyOverlay" class="history-overlay" aria-hidden="true"></div>
+
+    <!-- Left-side Global History Drawer (only recent activity; profile actions moved to top-right menu) -->
+    <aside id="historyDrawer" class="history-drawer history-drawer--global history-drawer--left" aria-hidden="true" aria-labelledby="recentHeading">
+        <div class="recent-activity">
+            <!-- Recent Activity heading and actions below primary grid -->
+            <div class="recent-header" style="margin-top: 8px;">
+                <h4 id="recentHeading"><i class="fas fa-clock" aria-hidden="true"></i> Recent Activity</h4>
+            </div>
+            <div class="drawer-actions-grid cols-2" role="group" aria-label="Recent actions">
+                <button id="refreshRecentBtn" class="drawer-action-btn" aria-label="Refresh recent">
+                    <i class="fas fa-rotate" aria-hidden="true"></i>
+                    <span>Refresh</span>
+                </button>
+                <button id="clearRecentBtn" class="drawer-action-btn danger" aria-label="Clear recent">
+                    <i class="fas fa-trash" aria-hidden="true"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+
+            <!-- Uploads/Chats as grid buttons with icons -->
+            <div class="drawer-actions-grid cols-2 recent-tabs" role="tablist" aria-label="Recent tabs">
+                <button id="tabUploads" class="drawer-action-btn recent-tab active" role="tab" aria-selected="true">
+                    <i class="fas fa-images" aria-hidden="true"></i>
+                    <span>Uploads</span>
+                    <span id="countUploads" class="badge">0</span>
+                </button>
+                <button id="tabChats" class="drawer-action-btn recent-tab" role="tab" aria-selected="false">
+                    <i class="fas fa-comments" aria-hidden="true"></i>
+                    <span>Chats</span>
+                    <span id="countChats" class="badge">0</span>
+                </button>
+            </div>
+
+            <div class="history-search">
+                <label for="searchInput" class="sr-only">Search history</label>
+                <input id="searchInput" type="search" placeholder="Search uploads & chats..." autocomplete="off" />
+                <ul id="searchResults" class="search-results" role="listbox"></ul>
+            </div>
+
+            <div class="recent-content">
+                <ul id="recentUploads" class="recent-list" role="list"></ul>
+                <ul id="recentChats" class="recent-list hidden" role="list"></ul>
+                <div id="recentEmpty" class="recent-empty hidden">No recent items</div>
+            </div>
+        </div>
+    </aside>
+
+    <script src="/static/js/script_clean.js?v=9"></script>
+    
+    <!-- Text Analysis UI -->
+    <div id="text-analysis-panel" class="card mt-4 d-none">
+        <div class="card-header">
+            <h3 class="h5 mb-0"><i class="fas fa-font me-2"></i>Text Analysis</h3>
+        </div>
+        <div class="card-body">
+            <div id="text-analysis-loading" class="text-center py-4 d-none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 mb-0">Analyzing text in the image...</p>
+            </div>
+            
+            <div id="text-analysis-error" class="alert alert-danger d-none" role="alert"></div>
+            
+            <div class="mb-4">
+                <h4 class="h6">Extracted Text</h4>
+                <div id="extracted-text" class="p-3 bg-light rounded" style="min-height: 100px;">
+                    Text will appear here after analysis...
+                </div>
+                <button id="analyze-text-btn" class="btn btn-primary mt-2" data-upload-id="">
+                    <i class="fas fa-search"></i> Analyze Text
+                </button>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h4 class="h6">Language</h4>
+                    <div id="text-language" class="p-2 bg-light rounded">-</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h4 class="h6">Sentiment</h4>
+                    <div id="text-sentiment" class="p-2 bg-light rounded">-</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h4 class="h6">Key Phrases</h4>
+                    <ul id="key-phrases" class="list-group">
+                        <li class="list-group-item">-</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Text Analysis Script -->
+    <script src="/static/js/text-analysis.js"></script>
+    
+  </body>
+  </html>

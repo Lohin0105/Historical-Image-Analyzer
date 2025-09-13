@@ -1,0 +1,46 @@
+# Environment variables
+# Ignore local environment files but not the example template.
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+
+# Local database and uploads
+app.db
+uploads/
+
+# Virtual environment folders
+venv/
+env/
+.venv/
+
+# Build and distribution artifacts
+build/
+dist/
+*.egg-info/
+
+# IDE and editor configuration
+.idea/
+.vscode/
+
+# Project backups and trash (do not track)
+backups/_trash_*/
+backups/unused_*/
+
+# Firebase service account keys (do not commit secrets)
+*firebase-adminsdk*.json
+
+# Deprecated/temporary launchers
+run_project.ps1
+
+# Testing artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS cruft
+.DS_Store
+Thumbs.db

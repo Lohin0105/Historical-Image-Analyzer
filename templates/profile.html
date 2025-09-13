@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile</title>
+  <link rel="stylesheet" href="/static/css/modern-ui.css?v=10" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* Enhanced Profile Page Styles */
+    :root {
+      --bg: #0b1020;
+      --card: rgba(18, 26, 47, 0.85);
+      --card-solid: rgba(15, 23, 42, 0.95);
+      --text: #e6ecff;
+      --muted: #9fb0d1;
+      --primary: #4f8cff;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --border: rgba(46, 58, 89, 0.6);
+      --blink1: #22d3ee;
+      --blink2: #f472b6;
+      --glow: rgba(79, 140, 255, 0.25);
+      --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 800px at 10% -20%, rgba(79, 140, 255, 0.12), transparent 60%),
+                  radial-gradient(1200px 800px at 110% -10%, rgba(16, 185, 129, 0.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 15% 50%, rgba(18, 26, 47, 0.25) 0%, transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.1) 0%, transparent 25%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Profile container with subtle floating animation */
+    .profile-container { 
+      max-width: 1100px; 
+      margin: 0 auto; 
+      padding: 24px;
+      animation: floatIn 0.8s ease-out;
+    }
+
+    @keyframes floatIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Enhanced header with glass effect */
+    .profile-header {
+      display: flex; 
+      align-items: center; 
+      gap: 16px; 
+      margin-bottom: 28px;
+      padding: 16px 20px;
+      background: rgba(18, 26, 47, 0.5);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      animation: fadeUp 600ms ease-out both;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .profile-header h1 { 
+      font-size: 24px; 
+      margin: 0; 
+      letter-spacing: 0.2px; 
+      font-weight: 600;
+      background: linear-gradient(90deg, var(--text), var(--primary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .back-btn { 
+      background: rgba(15, 23, 42, 0.6); 
+      border: 1px solid var(--border); 
+      color: var(--text); 
+      padding: 10px 14px; 
+      border-radius: 12px; 
+      cursor: pointer; 
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+    
+    .back-btn:hover { 
+      border-color: var(--primary); 
+      box-shadow: 0 0 0 3px var(--glow), 0 5px 15px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .profile-grid { 
+      display: grid; 
+      grid-template-columns: 360px 1fr; 
+      gap: 24px; 
+      align-items: start; 
+    }
+
+    /* Enhanced glass cards */
+    .avatar-card, .details-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      animation: cardAppear 0.6s ease-out both;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .avatar-card:hover, .details-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes cardAppear {
+      0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Subtle top highlight */
+    .avatar-card::before, .details-card::before {
+      content: ""; 
+      position: absolute; 
+      inset: 0; 
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
+      border-radius: 20px;
+      z-index: -1;
+    }
+
+    /* Enhanced avatar section */
+    .avatar-wrapper { 
+      position: relative; 
+      width: 320px; 
+      height: 320px; 
+      margin: 0 auto 16px;
+      animation: pulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    
+    .avatar, .avatar.video { 
+      width: 100%; 
+      height: 100%; 
+      border-radius: 50%; 
+      object-fit: cover; 
+      border: 2px solid rgba(15, 23, 42, 0.5); 
+      display: block; 
+      background: #0f172a; 
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s ease;
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-sizing: border-box;
+    }
+    
+    /* Style for default avatar */
+    .avatar[src*="data:image/svg+xml"] {
+      object-fit: contain;
+      padding: 20%;
+      background: #0f172a;
+    }
+    
+    .avatar:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px var(--glow);
+    }
+    
+    /* Style for default avatar */
+    .avatar[src*="placeholder-avatar"] {
+      background: #0f172a;
+      padding: 20%;
+    }
+    
+    /* Enhanced animated outer ring around avatar */
+    .avatar-wrapper::after {
+      content: ""; 
+      position: absolute; 
+      inset: -6px; 
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--blink1), var(--blink2), var(--blink1), var(--blink2), var(--blink1));
+      filter: blur(12px); 
+      opacity: 0.5; 
+      z-index: 0; 
+      animation: spinSlow 8s linear infinite;
+      display: none; /* Hide by default */
+    }
+    
+    /* Show the animated border only when there's a custom avatar */
+    .avatar[src*="data:image/"] + .avatar-wrapper::after,
+    .avatar:not([src*="placeholder-avatar"]) + .avatar-wrapper::after {
+      display: block;
+    }
+    
+    .avatar-wrapper > * { 
+      position: relative; 
+      z-index: 1; 
+    }
+    
+    .hidden { 
+      display: none !important; 
+    }
+
+    /* Enhanced avatar buttons */
+    .avatar-actions { 
+      display: flex; 
+      gap: 12px; 
+      flex-wrap: wrap; 
+      justify-content: center; 
+    }
+    
+    .field { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 8px; 
+      margin-bottom: 16px; 
+    }
+    
+    .field.two { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 16px; 
+    }
+    
+    .field label { 
+      color: var(--muted); 
+      font-size: 13px; 
+      letter-spacing: 0.4px; 
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .field input, .field select, .field textarea {
+      background: rgba(14, 22, 44, 0.6); 
+      color: var(--text); 
+      border: 1px solid var(--border); 
+      border-radius: 12px; 
+      padding: 12px 16px; 
+      outline: none;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      backdrop-filter: blur(5px);
+    }
+    
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary); 
+      box-shadow: 0 0 0 4px var(--glow);
+      transform: translateY(-2px);
+    }
+    
+    .field input:active, .field select:active, .field textarea:active { 
+      transform: translateY(1px); 
+    }
+    
+    .field input:disabled, .field select:disabled, .field textarea:disabled { 
+      opacity: 0.6; 
+    }
+    
+    .hint { 
+      color: var(--muted); 
+      font-size: 12px; 
+      margin-top: 4px;
+    }
+
+    .actions { 
+      display: flex; 
+      gap: 12px; 
+      margin-top: 16px; 
+    }
+
+    /* Enhanced buttons */
+    .btn {
+      display: inline-flex; 
+      align-items: center; 
+      gap: 8px; 
+      border-radius: 14px; 
+      border: 1px solid var(--border); 
+      color: var(--text); 
+      background: rgba(13, 20, 40, 0.7); 
+      padding: 12px 18px; 
+      cursor: pointer; 
+      transition: all 0.25s ease;
+      font-weight: 500;
+      backdrop-filter: blur(5px);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: all 0.6s ease;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn.icon i { 
+      width: 16px; 
+      text-align: center; 
+    }
+    
+    .btn:hover { 
+      border-color: var(--primary); 
+      box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.15) inset, 0 8px 20px rgba(0, 0, 0, 0.4); 
+      transform: translateY(-3px); 
+    }
+    
+    .btn:active { 
+      transform: translateY(0); 
+      box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.15) inset; 
+    }
+    
+    .btn.primary { 
+      background: linear-gradient(180deg, #3159b6, #27478f); 
+      border: 1px solid #3561c7; 
+    }
+    
+    .btn.primary:hover { 
+      box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.25) inset, 0 8px 20px rgba(0, 0, 0, 0.4); 
+    }
+    
+    .btn.outline { 
+      background: transparent; 
+    }
+    
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn.danger:hover {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) inset, 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Enhanced toggle switch */
+    .switch { 
+      position: relative; 
+      display: inline-block; 
+      width: 60px; 
+      height: 32px; 
+      margin-top: 8px; 
+    }
+    
+    .switch input { 
+      opacity: 0; 
+      width: 0; 
+      height: 0; 
+    }
+    
+    .slider { 
+      position: absolute; 
+      cursor: pointer; 
+      inset: 0; 
+      background: rgba(27, 38, 68, 0.6); 
+      border: 1px solid var(--border); 
+      transition: all 0.3s ease; 
+      border-radius: 34px; 
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(5px);
+    }
+    
+    .slider:before { 
+      position: absolute; 
+      content: ""; 
+      height: 24px; 
+      width: 24px; 
+      left: 4px; 
+      top: 3px; 
+      background: linear-gradient(180deg, #e2e8f0, #c7d2fe);
+      border-radius: 50%; 
+      transition: all 0.3s ease; 
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    input:checked + .slider { 
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.4), rgba(79, 140, 255, 0.3)); 
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    
+    input:checked + .slider:before { 
+      transform: translateX(26px); 
+      background: linear-gradient(180deg, #94a3b8, #c7d2fe);
+    }
+
+    /* Enhanced blink animation */
+    .blink-border { 
+      position: relative; 
+    }
+    
+    .blink-border::after {
+      content: ""; 
+      position: absolute; 
+      inset: -2px; 
+      border-radius: 16px; 
+      z-index: -1; 
+      animation: blink 2s ease-in-out infinite;
+      background: linear-gradient(90deg, var(--blink1), var(--blink2), var(--blink1)); 
+      filter: blur(10px); 
+      opacity: 0.7;
+    }
+    
+    @keyframes blink { 
+      0%, 100% { opacity: 0.5; } 
+      50% { opacity: 0.8; } 
+    }
+
+    /* Global animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes spinSlow { 
+      to { transform: rotate(360deg); } 
+    }
+
+    /* Responsive design */
+    @media (max-width: 900px) {
+      .profile-grid { grid-template-columns: 1fr; }
+      .avatar-wrapper, .avatar, .avatar.video { width: 260px; height: 260px; }
+      .profile-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .actions { flex-wrap: wrap; }
+    }
+
+    /* Loading animation */
+    .fa-spinner {
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Success notification animation */
+    @keyframes successPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="page-profile">
+  <!-- Top-left: Hamburger to open global history drawer (right-side) -->
+  <div class="top-left-actions" aria-label="Global menu">
+    <button id="globalHistoryToggle" class="global-history-toggle" aria-label="Open menu" aria-controls="historyDrawer" aria-expanded="false">
+      <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+  </div>
+  <!-- Screen Overlay for Drawer -->
+  <div id="historyOverlay" class="history-overlay" aria-hidden="true"></div>
+
+  <!-- Left-side Global History Drawer -->
+  <aside id="historyDrawer" class="history-drawer history-drawer--global history-drawer--left" aria-hidden="true" aria-labelledby="recentHeading">
+    <div class="recent-activity">
+      <div class="recent-header" style="margin-top: 8px;">
+        <h4 id="recentHeading"><i class="fas fa-clock" aria-hidden="true"></i> Recent Activity</h4>
+      </div>
+      <div class="drawer-actions-grid cols-2" role="group" aria-label="Recent actions">
+        <button id="refreshRecentBtn" class="drawer-action-btn" aria-label="Refresh recent">
+          <i class="fas fa-rotate" aria-hidden="true"></i>
+          <span>Refresh</span>
+        </button>
+        <button id="clearRecentBtn" class="drawer-action-btn danger" aria-label="Clear recent">
+          <i class="fas fa-trash" aria-hidden="true"></i>
+          <span>Delete</span>
+        </button>
+      </div>
+      <div class="drawer-actions-grid cols-2 recent-tabs" role="tablist" aria-label="Recent tabs">
+        <button id="tabUploads" class="drawer-action-btn recent-tab active" role="tab" aria-selected="true">
+          <i class="fas fa-images" aria-hidden="true"></i>
+          <span>Uploads</span>
+          <span id="countUploads" class="badge">0</span>
+        </button>
+        <button id="tabChats" class="drawer-action-btn recent-tab" role="tab" aria-selected="false">
+          <i class="fas fa-comments" aria-hidden="true"></i>
+          <span>Chats</span>
+          <span id="countChats" class="badge">0</span>
+        </button>
+      </div>
+      <div class="history-search">
+        <label for="searchInput" class="sr-only">Search history</label>
+        <input id="searchInput" type="search" placeholder="Search uploads & chats..." autocomplete="off" />
+        <ul id="searchResults" class="search-results" role="listbox"></ul>
+      </div>
+      <div class="recent-content">
+        <ul id="recentUploads" class="recent-list" role="list"></ul>
+        <ul id="recentChats" class="recent-list hidden" role="list"></ul>
+        <div id="recentEmpty" class="recent-empty hidden">No recent items</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Top-right: Profile avatar and dropdown (reused styles) -->
+  <div class="top-right-actions" aria-label="Profile actions">
+    <button id="topRightProfileBtn" class="profile-avatar-btn" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false">
+      <div id="userAvatarTop" class="avatar-button no-image" aria-hidden="true"></div>
+    </button>
+    <div id="profileMenu" class="profile-menu" role="menu" aria-hidden="true">
+      <div class="profile-menu-header">
+        <div class="drawer-user-avatar">
+          <div id="drawerAvatarFallback" class="drawer-avatar-fallback" aria-hidden="true"><i class="fas fa-user"></i></div>
+          <img id="drawerUserAvatar" class="avatar-mini" src="" alt="Profile picture" />
+        </div>
+        <div class="drawer-user-meta">
+          <div id="drawerUserName" class="drawer-user-name box">Username</div>
+          <div id="drawerUserEmail" class="drawer-user-email box">Mail id</div>
+        </div>
+      </div>
+      <button id="profileMenuHome" class="profile-menu-item" role="menuitem"><i class="fas fa-house"></i><span>Home</span></button>
+      <button id="profileMenuProfile" class="profile-menu-item" role="menuitem"><i class="fas fa-user"></i><span>Profile</span></button>
+      <button id="profileMenuSettings" class="profile-menu-item" role="menuitem"><i class="fas fa-gear"></i><span>Settings</span></button>
+      <button id="profileMenuLogout" class="profile-menu-item danger" role="menuitem"><i class="fas fa-right-from-bracket"></i><span>Log out</span></button>
+      <button id="profileMenuDeactivate" class="profile-menu-item danger" role="menuitem"><i class="fas fa-user-slash"></i><span>Deactivate</span></button>
+    </div>
+  </div>
+  <div class="profile-container">
+    <header class="profile-header">
+      <button class="back-btn" onclick="window.location.href='/'" aria-label="Back to Home">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1><i class="fas fa-user-circle"></i> Your Profile</h1>
+    </header>
+
+    <section class="profile-grid">
+      <div class="avatar-card">
+        <div class="avatar-wrapper">
+          <img id="avatarImage" class="avatar" src="" alt="Profile avatar" />
+          <video id="avatarVideo" class="avatar video hidden" autoplay playsinline></video>
+          <canvas id="avatarCanvas" class="avatar hidden" width="320" height="320"></canvas>
+        </div>
+        <div class="avatar-actions">
+          <button id="startCameraBtn" class="btn icon"><i class="fas fa-camera"></i> Open Camera</button>
+          <button id="captureBtn" class="btn icon blink-border"><i class="fas fa-circle"></i> Capture</button>
+          <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="uploadAvatarBtn" class="btn icon"><i class="fas fa-upload"></i> Upload Image</button>
+          <button id="removeAvatarBtn" class="btn danger"><i class="fas fa-trash"></i> Remove Profile Picture</button>
+        </div>
+      </div>
+
+      <form id="profileForm" class="details-card" autocomplete="off">
+        <div class="field">
+          <label><i class="fas fa-id-badge"></i> Name</label>
+          <input type="text" id="name" disabled />
+        </div>
+        <div class="field">
+          <label><i class="fas fa-at"></i> Username</label>
+          <input type="text" id="username" maxlength="64" disabled />
+        </div>
+        <div class="field">
+          <label><i class="fas fa-envelope"></i> Email (from login)</label>
+          <input type="email" id="email" disabled />
+        </div>
+        <div class="field two">
+          <div>
+            <label><i class="fas fa-hashtag"></i> Age</label>
+            <input type="number" id="age" min="1" max="120" disabled />
+          </div>
+          <div>
+            <label><i class="fas fa-venus-mars"></i> Sex</label>
+            <select id="sex" disabled>
+              <option value="">Prefer not to say</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-icons"></i> Interests</label>
+          <input type="text" id="interests" placeholder="e.g., pottery, coins, temples" disabled />
+          <small class="hint">Comma-separated</small>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-quote-left"></i> Bio</label>
+          <textarea id="bio" rows="5" placeholder="Write about yourself..." disabled></textarea>
+        </div>
+
+        <div class="field">
+          <label><i class="fas fa-user-shield"></i> Give access to Admin to check your data</label>
+          <label class="switch">
+            <input type="checkbox" id="adminAccessToggle" />
+            <span class="slider round"></span>
+          </label>
+          <small class="hint">ON = Admin can view your profile, uploads, and chats. OFF = Hide your data from Admin.</small>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="editBtn" class="btn outline blink-border"><i class="fas fa-pen"></i> Edit</button>
+          <button type="submit" id="saveBtn" class="btn primary blink-border"><i class="fas fa-save"></i> Save</button>
+          <button type="button" id="profileDeactivateBtn" class="btn danger" style="margin-left:auto"><i class="fas fa-user-slash"></i> Deactivate</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const imgEl = document.getElementById('avatarImage');
+      const videoEl = document.getElementById('avatarVideo');
+      const canvasEl = document.getElementById('avatarCanvas');
+      const ctx = canvasEl.getContext('2d');
+      const startBtn = document.getElementById('startCameraBtn');
+      const captureBtn = document.getElementById('captureBtn');
+      const uploadBtn = document.getElementById('uploadAvatarBtn');
+      const removeBtn = document.getElementById('removeAvatarBtn');
+      const form = document.getElementById('profileForm');
+      const fields = ['name','username','email','age','sex','interests','bio'];
+      const inputs = Object.fromEntries(fields.map(id => [id, document.getElementById(id)]));
+      const editBtn = document.getElementById('editBtn');
+      const saveBtn = document.getElementById('saveBtn');
+
+      // Cache-busting helper for avatar images to avoid stale cached versions
+      function setAvatarCacheBusted(el, url) {
+        if (!el) return;
+        if (!url) { el.src = ''; return; }
+        const sep = url.includes('?') ? '&' : '?';
+        el.src = `${url}${sep}t=${Date.now()}`;
+      }
+
+      // SVG user silhouette placeholder for avatar when no image uploaded
+      function gridAvatarPlaceholder(size = 320, stroke = '#64748b', bg = '#0f172a') {
+        const cx = size / 2;
+        const headR = size * 0.2;
+        const shoulderR = size * 0.4;
+        
+        const svg = `
+          <svg width='${size}' height='${size}' viewBox='0 0 ${size} ${size}' xmlns='http://www.w3.org/2000/svg'>
+            <rect width='100%' height='100%' fill='${encodeURIComponent(bg)}'/>
+            <!-- Head -->
+            <circle cx='${cx}' cy='${size * 0.3}' r='${headR}' fill='${encodeURIComponent(stroke)}'/>
+            <!-- Body -->
+            <path d='M${cx - headR} ${size * 0.5} 
+                    Q${cx} ${size * 0.8} ${cx + headR} ${size * 0.5}
+                    Q${cx} ${size * 0.9} ${cx - headR} ${size * 0.5}' 
+                  fill='${encodeURIComponent(stroke)}'/>
+          </svg>
+        `;
+        
+        return 'data:image/svg+xml;base64,' + btoa(svg.replace(/\s+/g, ' ').trim());
+      }
+
+      let stream = null;
+      let pendingAvatarDataUrl = '';
+
+      function setDisabled(disabled) {
+        ['name','username','age','sex','interests','bio'].forEach(k => { if (inputs[k]) inputs[k].disabled = disabled; });
+        const tgl = document.getElementById('adminAccessToggle');
+        if (tgl) tgl.disabled = disabled;
+        // email always disabled (from login)
+        if (inputs.email) inputs.email.disabled = true;
+      }
+      setDisabled(true);
+
+      async function loadProfile() {
+        try {
+          // Reset UI quickly to avoid flashing old values
+          Object.values(inputs).forEach(el => { if (el && 'value' in el) el.value = ''; });
+          if (imgEl) imgEl.src = '';
+          const resp = await fetch('/api/profile', { cache: 'no-store' });
+          const data = await resp.json();
+          if (!resp.ok || data.error) throw new Error(data.error || 'Failed to load profile');
+          const p = data.profile || {};
+          if (inputs.name) inputs.name.value = p.name || '';
+          if (inputs.username) inputs.username.value = p.username || '';
+          if (inputs.email) inputs.email.value = p.email || '';
+          if (inputs.age) inputs.age.value = p.age != null ? p.age : '';
+          if (inputs.sex) inputs.sex.value = p.sex || '';
+          if (inputs.interests) inputs.interests.value = p.interests || '';
+          if (inputs.bio) inputs.bio.value = p.bio || '';
+          if (imgEl) {
+            if (p.avatar_url) {
+              setAvatarCacheBusted(imgEl, p.avatar_url);
+            } else {
+              imgEl.src = gridAvatarPlaceholder();
+            }
+          }
+          // Privacy toggle: ON means admin CAN see (checked when admin_share_opt_in == 1)
+          const tgl = document.getElementById('adminAccessToggle');
+          if (tgl) tgl.checked = (Number(p.admin_share_opt_in ?? 1) === 1);
+        } catch (e) {
+          console.warn('Profile load failed', e);
+        }
+      }
+
+      editBtn.addEventListener('click', () => {
+        const willEnable = inputs.name.disabled; // toggle
+        setDisabled(!willEnable);
+        if (willEnable) {
+          editBtn.classList.add('blink-border');
+        } else {
+          editBtn.classList.remove('blink-border');
+        }
+      });
+
+      // Remove avatar handler
+      if (removeBtn) {
+        removeBtn.addEventListener('click', async () => {
+          if (!confirm('Remove your profile picture?')) return;
+          try {
+            removeBtn.disabled = true;
+            removeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Removing';
+            const resp = await fetch('/api/profile/avatar', { method: 'DELETE' });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || data.error) throw new Error(data.error || 'Failed to remove avatar');
+            // Stop any active camera
+            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+            try { videoEl.pause(); videoEl.srcObject = null; } catch(_) {}
+            // Show placeholder
+            videoEl.classList.add('hidden');
+            canvasEl.classList.add('hidden');
+            if (imgEl) {
+              imgEl.classList.remove('hidden');
+              imgEl.src = gridAvatarPlaceholder();
+              imgEl.style.objectFit = 'contain';
+              imgEl.style.padding = '20%';
+              imgEl.style.backgroundColor = '#0f172a';
+              // Force reflow to ensure styles are applied
+              void imgEl.offsetHeight;
+              // Ensure the image is visible
+              imgEl.style.display = 'block';
+            }
+            // Disable editing until new avatar uploaded
+            setDisabled(true);
+          } catch (e) {
+            alert(e.message || 'Avatar removal failed');
+          } finally {
+            removeBtn.disabled = false;
+            removeBtn.innerHTML = '<i class="fas fa-trash"></i> Remove Profile Picture';
+          }
+        });
+      }
+
+      // Deactivate account from profile
+      const deactivateBtn = document.getElementById('profileDeactivateBtn');
+      if (deactivateBtn) {
+        deactivateBtn.addEventListener('click', async () => {
+          if (!confirm('Deactivate your account? This will permanently delete your data and cannot be undone.')) return;
+          try {
+            const resp = await fetch('/account', { method: 'DELETE' });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || data.error) throw new Error(data.error || 'Failed to delete account');
+            alert('Your account has been deleted.');
+            window.location.href = '/';
+          } catch (e) {
+            alert(e.message || 'Account deletion failed.');
+          }
+        });
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          saveBtn.disabled = true;
+          saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving';
+          const payload = {
+            name: inputs.name.value.trim(),
+            username: inputs.username.value.trim(),
+            email: inputs.email.value.trim(), // validated server-side to match session
+            age: inputs.age.value ? Number(inputs.age.value) : null,
+            sex: inputs.sex.value,
+            interests: inputs.interests.value.trim(),
+            bio: inputs.bio.value.trim(),
+            // Map toggle to server flag: checked (ON) -> allow -> 1; unchecked (OFF) -> block -> 0
+            admin_share_opt_in: (document.getElementById('adminAccessToggle')?.checked ? 1 : 0)
+          };
+          const resp = await fetch('/api/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) throw new Error(data.error || 'Failed to save');
+          setDisabled(true);
+          editBtn.classList.remove('blink-border');
+          // Add success animation
+          saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+          saveBtn.style.animation = 'successPulse 0.5s ease-in-out';
+          setTimeout(() => {
+            saveBtn.style.animation = '';
+            // Redirect to home after save
+            window.location.href = '/';
+          }, 1500);
+        } catch (e) {
+          alert(e.message || 'Failed to save profile');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="fas fa-save"></i> Save';
+        }
+      });
+
+      // Camera handling
+      startBtn.addEventListener('click', async () => {
+        try {
+          if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            stream = null;
+          }
+          // Request camera with a clear constraint and ensure playback starts
+          const constraints = { video: { width: { ideal: 640 }, height: { ideal: 640 }, facingMode: 'user' }, audio: false };
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Camera API not available in this browser/context. Use HTTPS or localhost.');
+          }
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          videoEl.srcObject = stream;
+          // Ensure autoplay works on mobile
+          try { videoEl.muted = true; } catch(_) {}
+          try { await videoEl.play(); } catch(_) {}
+          videoEl.classList.remove('hidden');
+          imgEl.classList.add('hidden');
+          canvasEl.classList.add('hidden');
+        } catch (e) {
+          alert((e && e.message) ? e.message : 'Camera access denied or unavailable. Please allow camera permission and try again. If you are on mobile or Chrome, open the site over https:// or localhost.');
+        }
+      });
+
+      async function uploadCapturedAvatar(dataUrl) {
+        try {
+          uploadBtn.disabled = true;
+          const resp = await fetch('/api/profile/avatar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image_data: dataUrl })
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) throw new Error(data.error || 'Upload failed');
+          // Swap to server URL to avoid data URL memory
+          if (data.avatar_url) setAvatarCacheBusted(imgEl, data.avatar_url);
+          pendingAvatarDataUrl = '';
+          // Enable fields for immediate editing
+          setDisabled(false);
+        } catch (e) {
+          alert(e.message || 'Failed to upload avatar');
+        } finally {
+          uploadBtn.disabled = false;
+        }
+      }
+
+      captureBtn.addEventListener('click', async () => {
+        try {
+          const size = Math.min(videoEl.videoWidth || 640, videoEl.videoHeight || 640, 640);
+          canvasEl.width = size;
+          canvasEl.height = size;
+          // Draw circular clip
+          ctx.clearRect(0, 0, size, size);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(size/2, size/2, size/2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          // Draw centered crop
+          const sx = ((videoEl.videoWidth || size) - size) / 2;
+          const sy = ((videoEl.videoHeight || size) - size) / 2;
+          ctx.drawImage(videoEl, sx, sy, size, size, 0, 0, size, size);
+          ctx.restore();
+          const dataUrl = canvasEl.toDataURL('image/png');
+
+          // Stop camera and ensure only the image is visible
+          if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+          try { videoEl.pause(); videoEl.srcObject = null; } catch(_) {}
+          videoEl.classList.add('hidden');
+          canvasEl.classList.add('hidden');
+          imgEl.src = dataUrl;
+          imgEl.classList.remove('hidden');
+
+          // Immediately upload and enable editing
+          await uploadCapturedAvatar(dataUrl);
+        } catch (e) {
+          alert('Capture failed');
+        }
+      });
+
+      // Upload Image button: trigger file picker and upload selected image
+      uploadBtn.addEventListener('click', () => {
+        document.getElementById('avatarFileInput').click();
+      });
+
+      document.getElementById('avatarFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          // Preview immediately
+          const url = URL.createObjectURL(file);
+          imgEl.src = url;
+          imgEl.classList.remove('hidden');
+          videoEl.classList.add('hidden');
+          canvasEl.classList.add('hidden');
+          if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+          // Upload via multipart
+          uploadBtn.disabled = true;
+          const fd = new FormData();
+          fd.append('avatar', file);
+          const resp = await fetch('/api/profile/avatar', { method: 'POST', body: fd });
+          const data = await resp.json();
+          if (!resp.ok || data.error) throw new Error(data.error || 'Upload failed');
+          if (data.avatar_url) setAvatarCacheBusted(imgEl, data.avatar_url);
+          setDisabled(false);
+        } catch (err) {
+          alert(err.message || 'Failed to upload image');
+        } finally {
+          uploadBtn.disabled = false;
+          e.target.value = '';
+        }
+      });
+
+      // Cleanup on leave
+      window.addEventListener('beforeunload', () => { if (stream) stream.getTracks().forEach(t => t.stop()); });
+      loadProfile();
+    });
+  </script>
+  <script src="/static/js/script_clean.js?v=8"></script>
+</body>
+</html>

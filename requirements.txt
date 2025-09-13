@@ -1,0 +1,23 @@
+Flask>=3.0.0
+Werkzeug>=3.0.0
+google-generativeai>=0.3.2
+Pillow>=10.0.0
+python-dotenv>=1.0.0
+opencv-python>=4.8.0
+numpy>=2.0.0
+requests>=2.31.0
+geopy>=2.3.0
+ipython>=8.15.0
+
+# Added for PDF generation and knowledge lookups
+reportlab>=4.0.0
+wikipedia>=1.4.0
+SQLAlchemy>=2.0.0
+streamlit>=1.28.0
+pandas>=2.1.0
+
+# Firebase Admin SDK for authentication
+firebase-admin>=6.2.0
+
+# For secure token signing in custom email verification
+itsdangerous==2.1.2
